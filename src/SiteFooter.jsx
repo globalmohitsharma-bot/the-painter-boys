@@ -2,7 +2,7 @@ import { Link } from 'react-router-dom';
 import Icon from './Icon.jsx';
 // import LeadBot from './LeadBot.jsx'; // hidden for now, see render site below
 import BottomNav from './BottomNav.jsx';
-import { PHONE, WA_LINK_DEFAULT, PAGE_META, NAV_PAGES } from './siteConfig.js';
+import { PHONE, WA_LINK_DEFAULT, PAGE_META, NAV_PAGES, SHOW_CARPENTRY } from './siteConfig.js';
 
 export default function SiteFooter() {
   return (
@@ -26,7 +26,7 @@ export default function SiteFooter() {
           <div className="footer-col">
             <div className="footer-col-title">Our Services</div>
             <div className="footer-col-links">
-              {['Interior Painting','Exterior Painting','Waterproofing','Royale Emulsion','Texture & Designer','Putty & Primer','Carpentry & Woodwork'].map(s => (
+              {['Interior Painting','Exterior Painting','Waterproofing','Royale Emulsion','Texture & Designer','Putty & Primer','Carpentry & Woodwork'].filter(s => SHOW_CARPENTRY || s !== 'Carpentry & Woodwork').map(s => (
                 <Link key={s} to="/services" className="footer-link">{s}</Link>
               ))}
             </div>
@@ -37,7 +37,7 @@ export default function SiteFooter() {
               {NAV_PAGES.map(([id,label]) => (
                 <Link key={id} to={PAGE_META[id].path} className="footer-link">{label}</Link>
               ))}
-              <Link to="/carpentry-materials" className="footer-link">Carpentry Materials</Link>
+              {SHOW_CARPENTRY && <Link to="/carpentry-materials" className="footer-link">Carpentry Materials</Link>}
             </div>
           </div>
           <div className="footer-col">

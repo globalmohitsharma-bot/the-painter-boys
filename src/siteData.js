@@ -1,9 +1,11 @@
+import { SHOW_CARPENTRY } from './siteConfig.js';
+
 // Content for cards that link to their own detail page (services, team, paint
 // types) — kept separate from Home.jsx so the grid views (Home.jsx) and the
 // detail-page routes (ServiceDetail.jsx / TeamDetail.jsx / PaintDetail.jsx)
 // share one source of truth instead of duplicating copy.
 
-export const SERVICES = [
+const ALL_SERVICES = [
   { slug: 'interior-painting', bg: 'linear-gradient(135deg,#0d2137,#1c4068,#f2871f)', icon: 'home', accent: '#f2871f', title: 'Interior Painting',
     bullets: ['Premium emulsion, distemper & luxury finishes', 'Full furniture protection — zero mess guaranteed'],
     detail: [
@@ -54,6 +56,8 @@ export const SERVICES = [
       'Once the woodwork is installed, we handle the matching paint or polish finish on-site too — enamel or PU on shutters and frames, colour-matched to the rest of the room — so it\'s one team for the full room rather than coordinating a separate carpenter and painter. Structural carpentry (doors, door frames, false ceiling woodwork) is taken on case by case — ask us and we\'ll tell you straight if it\'s something we handle.',
     ] },
 ];
+// Carpentry is hidden while SHOW_CARPENTRY is off (see siteConfig.js).
+export const SERVICES = SHOW_CARPENTRY ? ALL_SERVICES : ALL_SERVICES.filter(s => s.slug !== 'carpentry-woodwork');
 
 export const TEAM = [
   { slug: 'sonia-gupta', name: 'Sonia Gupta', role: 'Director — Marketing & Digital Promotions, Customer Experience', img: '/images/sonia.webp', initials: 'SG', color: '#2563c4',

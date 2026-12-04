@@ -7,6 +7,7 @@ import ServiceDetail from './ServiceDetail.jsx'
 import TeamDetail from './TeamDetail.jsx'
 import PaintDetail from './PaintDetail.jsx'
 import CarpentryMaterialDetail from './CarpentryMaterialDetail.jsx'
+import { SHOW_CARPENTRY } from './siteConfig.js'
 import PBDashboard from './PBDashboard.jsx'
 import PainterBoard from './PainterBoard.jsx'
 import CustomerView from './CustomerView.jsx'
@@ -36,14 +37,16 @@ export default function App() {
           <Route path="/" element={<Home />} />
           <Route path="/services" element={<Home />} />
           <Route path="/services/:slug" element={<ServiceDetail />} />
+          {/* Carpentry hidden from the public site — old links land on /services. */}
+          {!SHOW_CARPENTRY && <Route path="/services/carpentry-woodwork" element={<Navigate to="/services" replace />} />}
           <Route path="/about" element={<Home />} />
           <Route path="/how-it-works" element={<Home />} />
           <Route path="/team" element={<Home />} />
           <Route path="/team/:slug" element={<TeamDetail />} />
           <Route path="/paint-types" element={<Home />} />
           <Route path="/paint-types/:slug" element={<PaintDetail />} />
-          <Route path="/carpentry-materials" element={<Home />} />
-          <Route path="/carpentry-materials/:slug" element={<CarpentryMaterialDetail />} />
+          <Route path="/carpentry-materials" element={SHOW_CARPENTRY ? <Home /> : <Navigate to="/services" replace />} />
+          <Route path="/carpentry-materials/:slug" element={SHOW_CARPENTRY ? <CarpentryMaterialDetail /> : <Navigate to="/services" replace />} />
           <Route path="/contact" element={<Home />} />
           <Route path="/blog" element={<BlogList />} />
           <Route path="/blog/:slug" element={<BlogPost />} />

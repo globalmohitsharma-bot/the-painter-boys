@@ -4,7 +4,7 @@ import { Helmet } from 'react-helmet-async';
 import SiteHeader from './SiteHeader.jsx';
 import SiteFooter from './SiteFooter.jsx';
 import Icon from './Icon.jsx';
-import { SITE_URL, PHONE, WA_LINK, WA_LINK_DEFAULT, AREAS, GHAZIABAD_AREAS, PAGE_META } from './siteConfig.js';
+import { SITE_URL, PHONE, WA_LINK, WA_LINK_DEFAULT, AREAS, GHAZIABAD_AREAS, PAGE_META, SHOW_CARPENTRY } from './siteConfig.js';
 import { SERVICES, TEAM, PAINT_TYPES, PAINT_BASE_GUIDE, CARPENTRY_MATERIALS } from './siteData.js';
 import './Home.css';
 
@@ -261,7 +261,7 @@ export default function Home() {
             telephone: '+917838888509',
             priceRange: '$$',
             url: SITE_URL,
-            knowsAbout: ['House Painting', 'Interior Painting', 'Exterior Painting', 'Waterproofing', 'Carpentry', 'Plywood Work', 'Modular Kitchen', 'Wardrobe Making', 'Home Wood Work'],
+            knowsAbout: SHOW_CARPENTRY ? ['House Painting', 'Interior Painting', 'Exterior Painting', 'Waterproofing', 'Carpentry', 'Plywood Work', 'Modular Kitchen', 'Wardrobe Making', 'Home Wood Work'] : ['House Painting', 'Interior Painting', 'Exterior Painting', 'Waterproofing'],
             areaServed: [
               ...GHAZIABAD_AREAS.map(a => ({ '@type': 'Place', name: `${a}, Ghaziabad` })),
               ...AREAS.map(a => ({ '@type': 'City', name: a })),
@@ -300,10 +300,8 @@ export default function Home() {
                   <Icon name="star" size={13} style={{ marginRight: 6, verticalAlign: '-2px' }} />
                   4.9 Rating · 2000+ Happy Homeowners
                 </div>
-                <p className="hero-desc hero-desc-full">
-                  Expert painting and carpentry — plywood work, modular kitchens, wardrobe making — with colour advice, advanced tools and a hassle-free experience from start to finish.
-                </p>
-                <p className="hero-desc hero-desc-short">Expert painting & carpentry, honest advice, zero hassle.</p>
+                <p className="hero-desc hero-desc-full">{SHOW_CARPENTRY ? "Expert painting and carpentry — plywood work, modular kitchens, wardrobe making — with colour advice, advanced tools and a hassle-free experience from start to finish." : "Expert painting with colour advice, advanced tools and a hassle-free experience — from start to finish."}</p>
+                <p className="hero-desc hero-desc-short">{SHOW_CARPENTRY ? "Expert painting & carpentry, honest advice, zero hassle." : "Expert painting, honest advice, zero hassle."}</p>
                 <div className="hero-stats">
                   <div className="hero-stat-card"><Icon name="home" size={20} className="hero-stat-icon" /><strong>2000+</strong><span>Homes Painted</span></div>
                   <div className="hero-stat-card"><Icon name="clock" size={20} className="hero-stat-icon" /><strong>10+</strong><span>Years Trusted</span></div>
@@ -346,7 +344,7 @@ export default function Home() {
             <div className="home-quick-nav container">
               <h2 className="hqn-title">What Can We Do For You?</h2>
               <div className="hqn-grid">
-                {QUICK_NAV.map(c => (
+                {QUICK_NAV.filter(c => SHOW_CARPENTRY || c.icon !== 'carpentry').map(c => (
                   <Link key={c.label} to={c.to} className="hqn-card" style={{'--card-accent': c.accent}}>
                     <div className="hqn-icon"><Icon name={c.icon} size={34} /></div>
                     <div className="hqn-label">{c.label}</div>
@@ -393,8 +391,8 @@ export default function Home() {
             <div className="page-hero page-hero-blue">
               <div className="ph-content">
                 <span className="sec-tag light">What We Do</span>
-                <h1 className="ph-title">Professional Home Painting & Carpentry Services</h1>
-                <p className="ph-sub">Premium products. Expert hands. Painting, plywood work, modular kitchens & wardrobe making — guaranteed results across all property types.</p>
+                <h1 className="ph-title">{SHOW_CARPENTRY ? "Professional Home Painting & Carpentry Services" : "Professional Home Painting Services"}</h1>
+                <p className="ph-sub">{SHOW_CARPENTRY ? "Premium products. Expert hands. Painting, plywood work, modular kitchens & wardrobe making — guaranteed results across all property types." : "Premium products. Expert hands. Guaranteed results across all property types."}</p>
               </div>
             </div>
             <div className="page-content-white">
@@ -659,7 +657,7 @@ export default function Home() {
         )}
 
         {/* ── CARPENTRY MATERIALS ── */}
-        {currentPage === 'carpentry-materials' && (
+        {SHOW_CARPENTRY && currentPage === 'carpentry-materials' && (
           <div className="inner-page">
             <div className="page-hero page-hero-blue">
               <div className="ph-content">

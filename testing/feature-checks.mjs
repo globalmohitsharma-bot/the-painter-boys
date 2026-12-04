@@ -256,6 +256,31 @@ async function checkCarpentryMaterials(browser) {
   }
 }
 
+// ── Carpentry hidden from the public site (2026-12-04) ──
+// SHOW_CARPENTRY is false in src/siteConfig.js, so the two checks above are
+// unregistered (kept for when it's switched back on) and this one verifies
+// carpentry doesn't appear anywhere a visitor or crawler would see it.
+async function checkCarpentryHidden(browser) {
+  const page = await browser.newPage();
+  try {
+    for (const path of ['/', '/services', '/contact']) {
+      await page.goto(`${SITE}${path}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForTimeout(600);
+      const text = await page.evaluate(() => document.body.innerText + ' ' + document.title + ' ' + (document.querySelector('meta[name="description"]')?.content || ''));
+      log(`Carpentry hidden: no carpentry wording on ${path}`, !/carpent|plywood|wardrobe|modular kitchen/i.test(text));
+    }
+    for (const path of ['/services/carpentry-woodwork', '/carpentry-materials', '/carpentry-materials/century-sainik-710']) {
+      await page.goto(`${SITE}${path}`, { waitUntil: 'domcontentloaded', timeout: 30000 });
+      await page.waitForTimeout(600);
+      log(`Carpentry hidden: ${path} redirects to /services`, new URL(page.url()).pathname === '/services');
+    }
+    const sitemapText = await (await fetch(`${SITE}/sitemap.xml`)).text();
+    log('Carpentry hidden: sitemap.xml has no carpentry URLs', !/carpentry/.test(sitemapText));
+  } finally {
+    await page.close();
+  }
+}
+
 // ── Feature: API wake-up / server status (added 2026-10-11) ──
 // /api/health (anonymous, also touches Cosmos) is what the frontend's
 // "Wake server" pill and the keep-warm GitHub Action poll — see
@@ -320,8 +345,8 @@ const FEATURE_CHECKS = [
   checkTeamShareCard,
   checkTeamPartnerCopy,
   checkDiscountCoupon,
-  checkCarpentryService,
-  checkCarpentryMaterials,
+  // checkCarpentryService, checkCarpentryMaterials — off while carpentry is hidden
+  checkCarpentryHidden,
   checkApiWake,
   checkTempProject,
 ];

@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import Icon from './Icon.jsx';
-import { WA_LINK, AREAS } from './siteConfig.js';
+import { WA_LINK, AREAS, SHOW_CARPENTRY } from './siteConfig.js';
 import './LeadBot.css';
 
 // Scripted lead-qualification chat — not an LLM, just a small state machine
@@ -17,7 +17,7 @@ const STEPS = [
     placeholder: '10-digit phone number', validate: v => /^\d{10}$/.test(v.replace(/\D/g, '')) },
   { key: 'project',  type: 'choice',
     bot: () => 'What kind of project is this?',
-    options: ['Interior Painting', 'Exterior Painting', 'Waterproofing', 'Premium Finishes', 'Carpentry & Woodwork', 'Commercial Space', 'Not sure yet'] },
+    options: ['Interior Painting', 'Exterior Painting', 'Waterproofing', 'Premium Finishes', 'Carpentry & Woodwork', 'Commercial Space', 'Not sure yet'].filter(o => SHOW_CARPENTRY || o !== 'Carpentry & Woodwork') },
   { key: 'area',     type: 'choice',
     bot: () => 'Which area are you in?',
     options: AREAS },

@@ -877,9 +877,11 @@
                         </div>
                         <div class="alt-badge-a">A</div>
                     </div>
+                    <p class="ing-section-title low" style="margin-top:1rem;">🌿 Everyday swaps</p>
+                    <div id="altSwaps"></div>
                     </div>
                     <div style="padding:0 1.1rem 1rem;">
-                        <button class="btn-outline" onclick="alert('This demo shows 3 sample alternatives.')">See More Alternatives</button>
+                        <button class="btn-outline" onclick="alert('This demo shows sample alternatives only.')">See More Alternatives</button>
                     </div>
                 </div>
                 <div class="bottom-nav">
@@ -917,38 +919,7 @@
                 </div>
                 <div class="screen-body">
                     <p class="alt-intro">Everything Ishi has scanned so far.</p>
-                    <div class="hist-row" onclick="showScreen('result')">
-                        <div class="hist-thumb" style="background:linear-gradient(160deg,#d9d5c8,#b9b3a0);"></div>
-                        <div class="info">
-                            <h4>Fairness Cream</h4>
-                            <div class="sub">Brand X · Scanned 19 Nov 2026</div>
-                        </div>
-                        <div class="rating-mini high">F</div>
-                    </div>
-                    <div class="hist-row">
-                        <div class="hist-thumb" style="background:linear-gradient(160deg,#cfe3d6,#a8c9b3);"></div>
-                        <div class="info">
-                            <h4>Minimalist 2% Alpha Arbutin Cream</h4>
-                            <div class="sub">Minimalist · Scanned 18 Nov 2026</div>
-                        </div>
-                        <div class="rating-mini low">A</div>
-                    </div>
-                    <div class="hist-row">
-                        <div class="hist-thumb" style="background:linear-gradient(160deg,#f0dcb8,#dcb877);"></div>
-                        <div class="info">
-                            <h4>Everyday Vitamin C Serum</h4>
-                            <div class="sub">GlowLab · Scanned 17 Nov 2026</div>
-                        </div>
-                        <div class="rating-mini moderate">C</div>
-                    </div>
-                    <div class="hist-row">
-                        <div class="hist-thumb" style="background:linear-gradient(160deg,#d8c9e6,#b79fd0);"></div>
-                        <div class="info">
-                            <h4>Mineral Sunscreen SPF 50</h4>
-                            <div class="sub">SunSafe · Scanned 16 Nov 2026</div>
-                        </div>
-                        <div class="rating-mini low">A</div>
-                    </div>
+                    <div id="histList"></div>
                 </div>
                 <div class="bottom-nav">
     <button class="nav-item " onclick="goNav('home')">
@@ -1487,6 +1458,32 @@
                 }, 1600);
             }, 700);
         }
+
+        function altCardHtml(a, sub) {
+            return '<div class="alt-card"><div class="alt-thumb" style="background:' + a.thumb + ';"></div><div class="info"><h4>' + escapeHtml(a.name) + '</h4>' +
+                (sub ? '<div class="rating">' + escapeHtml(sub) + '</div>' : '') +
+                '<div class="tag">' + escapeHtml(a.tag) + '</div></div><div class="alt-badge-a">A</div></div>';
+        }
+
+        // History: every sample product; tapping a row opens its result.
+        (function renderHistory() {
+            var html = '';
+            PRODUCTS.forEach(function (p) {
+                html += '<div class="hist-row" onclick="showResult(\'' + p.key + '\')"><div class="hist-thumb" style="background:' + p.thumb + ';"></div>' +
+                    '<div class="info"><h4>' + escapeHtml(p.name) + '</h4><div class="sub">' + escapeHtml(p.brand) + ' · ' + escapeHtml(p.gradeLabel) + ' · Scanned ' + escapeHtml(p.scanned) + '</div></div>' +
+                    '<div class="rating-mini ' + p.gradeClass + '">' + p.grade + '</div></div>';
+            });
+            document.getElementById('histList').innerHTML = html;
+        })();
+
+        // Alternatives (general view): the natural swaps for every everyday product.
+        (function renderSwaps() {
+            var html = '';
+            PRODUCTS.forEach(function (p) {
+                (p.alternatives || []).forEach(function (a) { html += altCardHtml(a, 'Instead of ' + p.name); });
+            });
+            document.getElementById('altSwaps').innerHTML = html;
+        })();
 
         renderProduct(PRODUCTS[0]);
 

@@ -25,6 +25,8 @@
             --risk-mod-bg: #FBF1DF;
             --risk-low: #2F8F44;
             --risk-low-bg: #EAF6EA;
+            --risk-notgood: #DD6A26;
+            --risk-notgood-bg: #FDEEE3;
         }
         * { box-sizing: border-box; }
         body {
@@ -313,6 +315,22 @@
         .tag-pill.moderate, .tag-pill.detected { background: var(--risk-mod-bg); color: var(--risk-mod); }
         .tag-pill.low, .tag-pill.clear { background: var(--risk-low-bg); color: var(--risk-low); }
         .tag-pill.poor { background: var(--risk-high-bg); color: var(--risk-high); }
+        /* "Not Good" (grade D) sits between Poor (red) and Fair (amber) */
+        .rating-card.notgood { background: var(--risk-notgood-bg); border-color: #f8d2b8; }
+        .rating-badge.notgood { background: var(--risk-notgood); }
+        .rating-card.notgood .rlabel { color: var(--risk-notgood); }
+        .rating-card.notgood .rsub { color: #94512a; }
+        .tag-pill.notgood { background: var(--risk-notgood-bg); color: var(--risk-notgood); }
+        .alt-tip {
+            margin: 0 1.1rem 1rem; background: var(--green-light); border: 1px solid #cfe9cf; border-radius: 14px;
+            padding: 0.8rem 0.95rem; font-size: 0.76rem; line-height: 1.55; color: var(--text); cursor: pointer;
+        }
+        .alt-tip strong { color: var(--green); display: block; margin-bottom: 0.15rem; font-size: 0.8rem; }
+        .ing-nolist-card {
+            margin: 0 1.1rem 0.9rem; background: var(--risk-high-bg); border: 1px solid #f3caca; border-radius: 12px;
+            padding: 0.85rem 1rem; font-size: 0.78rem; line-height: 1.5; color: #8a4444;
+        }
+        .ing-nolist-card strong { color: var(--risk-high); display: block; margin-bottom: 0.15rem; }
         .result-actions { margin: 0 1.1rem 1.2rem; }
 
         /* ===== INGREDIENTS ===== */
@@ -384,6 +402,7 @@
         }
         .rating-mini.high { background: var(--risk-high); }
         .rating-mini.moderate { background: var(--risk-mod); }
+        .rating-mini.notgood { background: var(--risk-notgood); }
         .rating-mini.low { background: var(--risk-low); }
 
         /* ===== PROFILE ===== */
@@ -710,6 +729,7 @@
                         </div>
                     </div>
                     <p class="rating-note" id="resNote">This product contains risky ingredients and uses misleading marketing tactics.</p>
+                    <div class="alt-tip" id="resAltTip" style="display:none;" onclick="showScreen('alternatives')"></div>
                     <div class="stat-rows">
                         <div class="stat-row clickable" onclick="showScreen('ingredients')">
                             <span class="k">Risky Ingredients</span>
@@ -774,7 +794,7 @@
 
                     <div class="tab-pane is-active" id="tab-list">
                         <div id="ingRiskySection"></div>
-                        <p class="ing-section-title low" style="margin-top:1rem;">Other Ingredients</p>
+                        <p class="ing-section-title low" id="ingOtherTitle" style="margin-top:1rem;">Other Ingredients</p>
                         <div id="ingOtherList"></div>
                     </div>
 
@@ -827,7 +847,9 @@
                     <span style="width:34px;"></span>
                 </div>
                 <div class="screen-body">
-                    <p class="alt-intro">Here are some safer choices for you.</p>
+                    <p class="alt-intro" id="altIntro">Here are some safer choices for you.</p>
+                    <div id="altCustom"></div>
+                    <div id="altDefault">
                     <div class="alt-card">
                         <div class="alt-thumb c1"></div>
                         <div class="info">
@@ -854,6 +876,7 @@
                             <div class="tag">Low risk · Natural ingredients</div>
                         </div>
                         <div class="alt-badge-a">A</div>
+                    </div>
                     </div>
                     <div style="padding:0 1.1rem 1rem;">
                         <button class="btn-outline" onclick="alert('This demo shows 3 sample alternatives.')">See More Alternatives</button>
@@ -1115,14 +1138,20 @@
     <div class="presenter-panel">
         <h4>Presenter quick-jump (not part of the app UI — for the demo only)</h4>
         <div class="presenter-grid">
+            <button onclick="showResult('excellent')">Result: Excellent (A) · Alpha Arbutin Cream</button>
+            <button onclick="showResult('good')">Result: Good (B) · Kojic Acid Cream</button>
+            <button onclick="showResult('fair')">Result: Fair (C) · Vitamin C Serum</button>
+            <button onclick="showResult('bodywash')">Result: Average (C) · Body Wash</button>
+            <button onclick="showResult('chemcream')">Result: Below Average (D) · Chemical Cream</button>
+            <button onclick="showResult('shampoo')">Result: Below Average (D) · Shampoo</button>
+            <button onclick="showResult('antiperspirant')">Result: Not Good (D) · Antiperspirant</button>
+            <button onclick="showResult('lipstick')">Result: Harmful (E) · Lipstick</button>
+            <button onclick="showResult('poor')">Result: Poor (F) · Fairness Cream</button>
+            <button onclick="showResult('nailpolish')">Result: Toxic (F) · Nail Polish</button>
             <button onclick="showScreen('splash')">Splash</button>
             <button onclick="showScreen('home')">Home</button>
             <button onclick="showScreen('scanner')">Scanner</button>
             <button onclick="showScreen('analyzing')">Analyzing</button>
-            <button onclick="showResult('poor')">Result: Poor</button>
-            <button onclick="showResult('fair')">Result: Fair</button>
-            <button onclick="showResult('good')">Result: Good</button>
-            <button onclick="showResult('excellent')">Result: Excellent</button>
             <button onclick="showScreen('ingredients')">Ingredients</button>
             <button onclick="showScreen('alternatives')">Alternatives</button>
             <button onclick="showScreen('history')">History</button>
@@ -1197,6 +1226,137 @@
                     other: ['Alpha Arbutin', 'Niacinamide', 'Hyaluronic Acid', 'Glycerin']
                 },
                 marketingClaims: []
+            },
+            {
+                key: 'nailpolish', name: 'Glossy Nail Polish', brand: 'Brand Y', size: '9 ml', scanned: '15 Nov 2026',
+                thumb: 'linear-gradient(160deg, #f3b6c4, #d9647f)',
+                grade: 'F', gradeLabel: 'Toxic', gradeSub: 'Do not use', gradeClass: 'high',
+                note: 'No ingredient list on the pack. Nail polish commonly contains toluene, formaldehyde and dibutyl phthalate — chemicals known to mess up hormones and fertility.',
+                toxicity: 'High', marketing: 'Detected',
+                noIngredientList: true,
+                ingredients: {
+                    risky: [
+                        { name: 'Toluene', level: 'high', desc: 'Solvent that gives a smooth finish. Linked to hormone disruption and fertility problems.' },
+                        { name: 'Formaldehyde', level: 'high', desc: 'Nail hardener. A known irritant and hormone disruptor.' },
+                        { name: 'Dibutyl Phthalate (DBP)', level: 'high', desc: 'Keeps polish flexible. Known to mess up hormones and fertility.' }
+                    ],
+                    other: []
+                },
+                marketingClaims: [
+                    { claim: 'No ingredient list on the pack', rebut: 'Without a label you cannot check for toluene, formaldehyde or dibutyl phthalate.' },
+                    { claim: '"Salon-quality, long-lasting shine"', rebut: 'The long-lasting finish often comes from the very chemicals that harm hormones.' }
+                ],
+                altTip: 'Pick a polish labelled toluene-, formaldehyde- and DBP-free that lists all its ingredients.',
+                alternatives: [
+                    { name: '"3-Free" Nail Polish', tag: 'No toluene, formaldehyde or DBP', thumb: 'linear-gradient(160deg, #f6d3dc, #e9a5b6)' }
+                ]
+            },
+            {
+                key: 'lipstick', name: 'Velvet Matte Red Lipstick', brand: 'Brand Z', size: '4.2 g', scanned: '14 Nov 2026',
+                thumb: 'linear-gradient(160deg, #e79a9a, #b8333f)',
+                grade: 'E', gradeLabel: 'Harmful', gradeSub: 'Health risk with regular use', gradeClass: 'high',
+                note: 'Contains traces of lead — the same metal used to make bullets!',
+                toxicity: 'High', marketing: 'Detected',
+                ingredients: {
+                    risky: [
+                        { name: 'Lead (traces)', level: 'high', desc: 'Heavy metal — the same metal used to make bullets. Lipstick is easily swallowed, so it builds up in the body.' }
+                    ],
+                    other: ['Castor Oil', 'Beeswax', 'Iron Oxides']
+                },
+                marketingClaims: [
+                    { claim: '"Rich colour that lasts all day"', rebut: 'Colour pigments can carry traces of lead, and you swallow a little every time you wear it.' }
+                ],
+                altTip: 'Buy from a truly clean brand that tests for heavy metals.',
+                alternatives: [
+                    { name: 'Lipstick from a truly clean brand', tag: 'Heavy-metal tested · Full ingredient list', thumb: 'linear-gradient(160deg, #f1c4c4, #d77b84)' }
+                ]
+            },
+            {
+                key: 'antiperspirant', name: '48H Antiperspirant Spray', brand: 'Brand Y', size: '150 ml', scanned: '13 Nov 2026',
+                thumb: 'linear-gradient(160deg, #c9d9ec, #7f9fc6)',
+                grade: 'D', gradeLabel: 'Not Good', gradeSub: 'Better to avoid', gradeClass: 'notgood',
+                note: 'Contains aluminium, which blocks sweat glands. Sweat carries toxins your body wants to flush out — blocking it makes your body reabsorb sweat and toxins.',
+                toxicity: 'High', marketing: 'Detected',
+                ingredients: {
+                    risky: [
+                        { name: 'Aluminium Chlorohydrate', level: 'high', desc: 'Plugs sweat glands so you stop sweating. Your body then reabsorbs the sweat and toxins.' },
+                        { name: 'Fragrance (Parfum)', level: 'moderate', desc: 'Common cause of skin sensitisation and allergic reactions.' }
+                    ],
+                    other: ['Butane', 'Cyclopentasiloxane']
+                },
+                marketingClaims: [
+                    { claim: '"48-hour sweat protection"', rebut: 'It works by blocking a natural body process with aluminium — not by keeping you clean.' }
+                ],
+                altTip: 'Fitkari (alum stone) — strong antibacterial properties and doesn\'t block sweat glands at all. Add essential oils for fragrance.',
+                alternatives: [
+                    { name: 'Fitkari (Alum Stone)', tag: 'Antibacterial · Doesn\'t block sweat glands', thumb: 'linear-gradient(160deg, #eef2f5, #c9d3db)' },
+                    { name: 'Essential Oils', tag: 'Natural fragrance', thumb: 'linear-gradient(160deg, #e6efd3, #b8cf8f)' }
+                ]
+            },
+            {
+                key: 'chemcream', name: 'Fresh Glow Day Cream', brand: 'Brand X', size: '50 g', scanned: '12 Nov 2026',
+                thumb: 'linear-gradient(160deg, #f5e6d8, #d9b896)',
+                grade: 'D', gradeLabel: 'Below Average', gradeSub: 'Switch when you can', gradeClass: 'notgood',
+                note: 'Preservatives and chemicals give this cream a very bad smell, so artificial fragrance is added to hide it. Can create thyroid imbalances.',
+                toxicity: 'Moderate', marketing: 'Detected',
+                ingredients: {
+                    risky: [
+                        { name: 'Parabens (Propylparaben)', level: 'high', desc: 'Preservative linked to hormone and thyroid imbalances.' },
+                        { name: 'Artificial Fragrance (Parfum)', level: 'moderate', desc: 'Added to hide the bad smell of the preservatives and chemicals.' }
+                    ],
+                    other: ['Mineral Oil', 'Glycerin', 'Cetyl Alcohol']
+                },
+                marketingClaims: [
+                    { claim: '"Fresh, pleasant fragrance"', rebut: 'The fragrance is there to cover up the bad smell of preservatives and chemicals.' }
+                ],
+                altTip: 'Cold-pressed oils.',
+                alternatives: [
+                    { name: 'Cold-Pressed Coconut Oil', tag: 'Single ingredient · No preservatives', thumb: 'linear-gradient(160deg, #f7f3e8, #e3d7b4)' },
+                    { name: 'Cold-Pressed Almond Oil', tag: 'Single ingredient · No fragrance', thumb: 'linear-gradient(160deg, #f0dcb8, #dcb877)' }
+                ]
+            },
+            {
+                key: 'shampoo', name: 'Silky Shine Shampoo', brand: 'Brand Z', size: '340 ml', scanned: '11 Nov 2026',
+                thumb: 'linear-gradient(160deg, #d6ecef, #88c2ca)',
+                grade: 'D', gradeLabel: 'Below Average', gradeSub: 'Switch when you can', gradeClass: 'notgood',
+                note: 'Contains Sodium Laureth Sulphate to create foam, but it strips away natural oils. Then the beauty industry sells serums and conditioners with silicone for fake shine.',
+                toxicity: 'Moderate', marketing: 'Detected',
+                ingredients: {
+                    risky: [
+                        { name: 'Sodium Laureth Sulphate (SLS)', level: 'high', desc: 'Creates foam but strips away the natural oils of your hair and scalp.' },
+                        { name: 'Dimethicone (Silicone)', level: 'moderate', desc: 'Coats hair to give a fake shine instead of real health.' }
+                    ],
+                    other: ['Water', 'Glycerin', 'Citric Acid']
+                },
+                marketingClaims: [
+                    { claim: '"Silky, shiny hair from the first wash"', rebut: 'The shine is silicone coating your hair after SLS has stripped its natural oils.' }
+                ],
+                altTip: 'Reetha & Shikakai powder.',
+                alternatives: [
+                    { name: 'Reetha Powder', tag: 'Natural cleanser · Keeps natural oils', thumb: 'linear-gradient(160deg, #e8dcc6, #b99a6a)' },
+                    { name: 'Shikakai Powder', tag: 'Natural cleanser · Gentle on scalp', thumb: 'linear-gradient(160deg, #e2e6c9, #a9b27a)' }
+                ]
+            },
+            {
+                key: 'bodywash', name: 'Moisturising Body Wash', brand: 'Brand Y', size: '250 ml', scanned: '10 Nov 2026',
+                thumb: 'linear-gradient(160deg, #e4dcf2, #a99bd2)',
+                grade: 'C', gradeLabel: 'Average', gradeSub: 'Okay, but there are better options', gradeClass: 'moderate',
+                note: 'Strong chemical surfactants strip your body\'s natural oils — so then you need a moisturiser. A trap by the beauty industry!',
+                toxicity: 'Moderate', marketing: 'Detected',
+                ingredients: {
+                    risky: [
+                        { name: 'Sodium Lauryl Sulphate', level: 'moderate', desc: 'Strong surfactant that strips away your skin\'s natural oils.' }
+                    ],
+                    other: ['Water', 'Glycerin', 'Cocamidopropyl Betaine']
+                },
+                marketingClaims: [
+                    { claim: '"Moisturising" body wash', rebut: 'First they strip away your natural oils, then sell moisturisers to replace them with artificial oils.' }
+                ],
+                altTip: 'Just bathing with water is enough. For lots of dust or sweat, use besan (gram flour) powder.',
+                alternatives: [
+                    { name: 'Plain Water', tag: 'Enough for everyday bathing', thumb: 'linear-gradient(160deg, #dff1fb, #9ccde8)' },
+                    { name: 'Besan (Gram Flour) Powder', tag: 'For heavy dust or sweat', thumb: 'linear-gradient(160deg, #f6e7b8, #e0c06a)' }
+                ]
             }
         ];
         var productIndex = 0;
@@ -1216,7 +1376,9 @@
             if (p.ingredients.risky.length === 0) {
                 section.innerHTML = '<div class="ing-clear-card">✓ No risky ingredients found in this product.</div>';
             } else {
-                var html = '<p class="ing-section-title">⚠ Risky Ingredients Found</p>';
+                var html = p.noIngredientList
+                    ? '<div class="ing-nolist-card"><strong>⚠ No ingredient list on the pack</strong>These are chemicals commonly found in this type of product.</div><p class="ing-section-title">⚠ Likely Risky Ingredients</p>'
+                    : '<p class="ing-section-title">⚠ Risky Ingredients Found</p>';
                 p.ingredients.risky.forEach(function (ing) {
                     html += '<div class="ing-card ' + ing.level + '"><div><p class="name">' + escapeHtml(ing.name) + '</p><p class="desc">' + escapeHtml(ing.desc) + '</p></div><span class="badge">' + (ing.level === 'high' ? 'High Risk' : 'Moderate Risk') + '</span></div>';
                 });
@@ -1227,6 +1389,29 @@
                 otherHtml += '<div class="ing-card low"><div><p class="name">' + escapeHtml(name) + '</p></div><span class="badge">Low Risk</span></div>';
             });
             document.getElementById('ingOtherList').innerHTML = otherHtml;
+            document.getElementById('ingOtherTitle').style.display = p.ingredients.other.length ? '' : 'none';
+        }
+
+        function renderAlternatives(p) {
+            var tip = document.getElementById('resAltTip');
+            var custom = document.getElementById('altCustom');
+            var def = document.getElementById('altDefault');
+            if (p.alternatives && p.alternatives.length) {
+                tip.innerHTML = '<strong>🌿 Safer alternative</strong>' + escapeHtml(p.altTip || '');
+                tip.style.display = '';
+                document.getElementById('altIntro').textContent = 'Instead of ' + p.name + ', try:';
+                var html = '';
+                p.alternatives.forEach(function (a) {
+                    html += '<div class="alt-card"><div class="alt-thumb" style="background:' + a.thumb + ';"></div><div class="info"><h4>' + escapeHtml(a.name) + '</h4><div class="tag">' + escapeHtml(a.tag) + '</div></div><div class="alt-badge-a">A</div></div>';
+                });
+                custom.innerHTML = html;
+                def.style.display = 'none';
+            } else {
+                tip.style.display = 'none';
+                document.getElementById('altIntro').textContent = 'Here are some safer choices for you.';
+                custom.innerHTML = '';
+                def.style.display = '';
+            }
         }
 
         function renderMarketing(p) {
@@ -1264,7 +1449,7 @@
 
             var riskyCountEl = document.getElementById('resRiskyCount');
             riskyCountEl.textContent = p.ingredients.risky.length;
-            riskyCountEl.style.color = p.gradeClass === 'high' ? 'var(--risk-high)' : (p.gradeClass === 'moderate' ? 'var(--risk-mod)' : 'var(--risk-low)');
+            riskyCountEl.style.color = { high: 'var(--risk-high)', notgood: 'var(--risk-notgood)', moderate: 'var(--risk-mod)' }[p.gradeClass] || 'var(--risk-low)';
 
             setPill('resToxicity', p.toxicity, p.toxicity.toLowerCase());
             setPill('resMarketing', p.marketing, p.marketing === 'Detected' ? 'detected' : 'clear');
@@ -1272,6 +1457,7 @@
 
             renderIngredients(p);
             renderMarketing(p);
+            renderAlternatives(p);
         }
 
         function showResult(key) {

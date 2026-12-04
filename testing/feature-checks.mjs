@@ -292,6 +292,23 @@ async function checkTempProject(browser) {
       const title = await page.title();
       log(`Temp project: ${path} serves the TOT demo`, res?.status() === 200 && title.includes('Truth Over Trends'), `${res?.status()} "${title}"`);
     }
+
+    // (added 2026-12-04) 10 result levels, all listed first in the presenter
+    // panel with their product name; Toxic shows nail polish + its own alternative.
+    const labels = await page.$$eval('.presenter-grid button', bs => bs.map(b => b.textContent.trim()));
+    const first10 = labels.slice(0, 10);
+    const wanted = ['Excellent', 'Good', 'Fair', 'Average', 'Below Average', 'Not Good', 'Harmful', 'Poor', 'Toxic'];
+    log('Temp project: 10 result buttons come first, each naming a product',
+      first10.every(l => l.startsWith('Result: ') && l.includes('·')) && wanted.every(w => first10.some(l => l.includes(`: ${w} (`))),
+      first10.join(' | '));
+    await page.click('.presenter-grid button:has-text("Toxic")');
+    const res = await page.$eval('#screen-result', el => ({ active: el.classList.contains('active'), text: el.innerText }));
+    log('Temp project: Toxic result shows nail polish with a safer alternative',
+      res.active && res.text.includes('Glossy Nail Polish') && res.text.includes('Toxic') && res.text.includes('Safer alternative'));
+    await page.click('.presenter-grid button:has-text("Not Good")');
+    await page.click('#resAltTip');
+    const alt = await page.$eval('#screen-alternatives', el => el.innerText);
+    log('Temp project: Antiperspirant alternatives list fitkari', alt.includes('Fitkari'));
   } catch (e) {
     log('Temp project: page loads', false, e.message.split('\n')[0]);
   } finally {
